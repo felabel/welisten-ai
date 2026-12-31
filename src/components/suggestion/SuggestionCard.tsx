@@ -46,9 +46,9 @@ const SuggestionCard = ({
       } else {
         toast.error("Failed, try again!");
       }
-    } catch (error) {
+    } catch (error: any) {
       console.error("Failed to upvote:", error);
-      toast.error("Failed, try again!");
+      toast.error(error?.data?.message || "Failed, try again!");
     }
   };
 

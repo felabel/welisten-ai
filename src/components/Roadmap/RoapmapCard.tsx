@@ -53,9 +53,9 @@ const RoadmapCard: React.FC<RoadmapCardProps> = ({
       } else {
         toast.error("Failed, try again!");
       }
-    } catch (error) {
+    } catch (error: any) {
       console.error("Failed to upvote:", error);
-      toast.error("Failed, try again!");
+      toast.error(error?.data?.message || "Failed, try again!");
     }
   };
   const statusClass = statusClasses[status.toLowerCase()] || ""; // Default to an empty string if no match
