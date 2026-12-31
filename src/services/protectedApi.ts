@@ -147,12 +147,12 @@ export const protectedApi = createApi({
 
     // reply comment
     addReply: builder.mutation<any, AddReplyRequest>({
-      query: (replyData) => ({
-        url: "/feedback/reply",
+      query: ({ commentId, text }) => ({
+        url: `/comments/${commentId}/replies`,
         method: "POST",
-        body: replyData,
+        body: { text },
       }),
-      invalidatesTags: ["Feedback", "singleFeedback"],
+      invalidatesTags: ["singleComment"],
     }),
 
     // get status count
