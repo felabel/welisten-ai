@@ -3,6 +3,7 @@ import React from "react";
 import RoadmapCard from "./RoapmapCard";
 import Tabs from "./Tabs";
 import styles from "./Roadmap.module.scss";
+import { toast } from "react-toastify";
 import Header from "../header/Header";
 import {
   useGetFeedbackQuery,
@@ -76,9 +77,9 @@ const Roadmap: React.FC = () => {
 
       // Refetch the data to get the updated state
       refetch();
-    } catch (error) {
+    } catch (error: any) {
       console.error("Failed to update feedback status:", error);
-      // You might want to show an error message to the user here
+      toast.error(error?.data?.message || "Could not move that item");
     }
   };
 
