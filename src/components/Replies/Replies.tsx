@@ -6,18 +6,12 @@ import { RootState } from "../../store/store";
 import { useAddReplyMutation } from "../../services/protectedApi";
 import { AddReplyRequest } from "../../services/api.types";
 
-const Replies = ({
-  replies,
-  feedbackId,
-}: {
-  replies: any;
-  feedbackId: string;
-}) => {
-  const [activeReplyId, setActiveReplyId] = useState<number | null>(null);
+const Replies = ({ replies }: { replies: any }) => {
+  const [activeReplyId, setActiveReplyId] = useState<string | null>(null);
   const auth = useSelector((state: RootState) => state.auth.user);
   const [addReply] = useAddReplyMutation();
 
-  const toggleReplyBox = (id: number) => {
+  const toggleReplyBox = (id: string) => {
     setActiveReplyId(activeReplyId === id ? null : id);
   };
 
@@ -28,26 +22,18 @@ const Replies = ({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    if (!commentText.trim() || !auth) return;
+    if (!commentText.trim() || !auth || !activeReplyId) return;
     const payload: AddReplyRequest = {
-      feedbackId: feedbackId,
-      userId: auth.fullUser?.id, // Using token as userId - adjust if your API expects different
-      text: commentText,
-      email: auth.email,
-      username: auth.fullUser?.username,
       commentId: activeReplyId,
+      text: commentText,
     };
     try {
-      const result = await addReply(payload).unwrap();
+      await addReply(payload).unwrap();
       setCommentText("");
-      console.log("result is", result);
-      if ("message" in result) {
-        toast.success(result?.message || "Comment added successfully");
-      } else {
-        toast.error("something went wrong!");
-      }
+      setActiveReplyId(null);
+      toast.success("Reply added");
     } catch (error) {
-      toast.error("Failed to add comment:");
+      toast.error("Failed to add reply");
     }
   };
 
@@ -58,12 +44,11 @@ const Replies = ({
           <div className={styles.reply}>
             <img
               src={reply.avatar || "https://placehold.co/400"}
-              alt={reply.name}
+              alt=""
               className={styles.avatar}
             />
             <div className={styles.content}>
-              <h4 className={styles.commentAuthor}>{reply.username}</h4>
-              <span className={styles.username}>{reply.email}</span>
+              <h4 className={styles.commentAuthor}>{reply.user?.username}</h4>
               <p className={styles.text}>{reply.text}</p>
 
               {activeReplyId === reply.id && (
@@ -108,9 +93,8 @@ const Replies = ({
                 <div className={styles.reply}>
                   <div className={styles.content}>
                     <h4 className={styles.commentAuthor}>
-                      {nestedReply.username}
+                      {nestedReply.user?.username}
                     </h4>
-                    <span className={styles.username}>{nestedReply.email}</span>
                     <p className={styles.text}>{nestedReply.text}</p>
                   </div>
                 </div>

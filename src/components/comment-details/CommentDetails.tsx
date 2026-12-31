@@ -75,7 +75,7 @@ const FeedbackDetails = () => {
 
         <div className={styles.commentsSection}>
           <h3>{comments?.length} comments</h3>
-          <Replies replies={comments} feedbackId={feedbackId} />
+          <Replies replies={comments} />
         </div>
 
         <form className={styles.addComment} onSubmit={handleSubmit}>

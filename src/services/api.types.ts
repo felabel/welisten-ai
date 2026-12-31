@@ -74,10 +74,6 @@ export interface AddCommentResponse {
 }
 
 export interface AddReplyRequest {
-  feedbackId: string;
-  commentId: number | null;
-  userId: string;
+  commentId: string;
   text: string;
-  username: string;
-  email: string;
 }
