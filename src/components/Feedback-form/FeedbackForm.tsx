@@ -10,7 +10,7 @@ import {
   useGetFeedbackByIdQuery,
   useUpdateFeedbackMutation, // ✅ Import the update feedback API
 } from "../../services/protectedApi";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 
 type FeedbackInputs = {
   title: string;
@@ -19,15 +19,18 @@ type FeedbackInputs = {
 };
 
 const FeedbackForm = () => {
-  const [isEdit, setIsEdit] = useState(false);
   const navigate = useNavigate();
   const categoriesQueryResult = useGetCategoriesQuery();
-  const categories = categoriesQueryResult.data?.categories;
+  // "All" is a filter for the list, not a category feedback can have
+  const categories = categoriesQueryResult.data?.categories?.filter(
+    (category) => category !== "All"
+  );
   const { id } = useParams();
   const feedbackId = id ?? "";
-  const singleFeedbackQueryResult = useGetFeedbackByIdQuery(feedbackId);
-      // @ts-expect-error: error may not have 'data' property, but we want to access error message if present
-  const feedback = singleFeedbackQueryResult.data?.feedback;
+  const isEdit = Boolean(id);
+  const { data: feedback } = useGetFeedbackByIdQuery(feedbackId, {
+    skip: !isEdit,
+  });
 
   const {
     control,
@@ -49,7 +52,7 @@ const FeedbackForm = () => {
           id: feedbackId,
           ...data,
         }).unwrap();
-        toast.success(response?.message || "Feedback  successfully!");
+        toast.success(response?.message || "Feedback updated successfully!");
       } else {
         const response = await createFeedback(data).unwrap();
         toast.success(response?.message || "Feedback submitted successfully!");
@@ -63,13 +66,12 @@ const FeedbackForm = () => {
 
   // Pre-fill form when editing
   useEffect(() => {
-    if (feedbackId && feedback) {
-      setIsEdit(true);
+    if (isEdit && feedback) {
       setValue("title", feedback.title);
       setValue("category", feedback.category);
       setValue("detail", feedback.detail);
     }
-  }, [feedbackId, feedback, setValue]);
+  }, [isEdit, feedback, setValue]);
 
   return (
     <div className={styles.feedbackFormContainer}>
